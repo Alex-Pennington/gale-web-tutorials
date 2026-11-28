@@ -1,0 +1,6 @@
+{
+  "name": "1950s Mascot Model Sheet",
+  "description": "Character design sheet, pose inspector, color specifications, and educational guide builder for a friendly 1950s retro cartoon technician mascot in a blue jumpsuit.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
