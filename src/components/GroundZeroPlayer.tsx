@@ -10,7 +10,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { MASCOT_POSES } from '../data/mascotData';
-import { GROUND_ZERO_FRAMES, StoryboardFrame } from '../data/groundZeroStoryboard';
+import { GROUND_ZERO_TRACKS, StoryboardFrame, TrackKey } from '../data/groundZeroStoryboard';
 import { PhosphorImage } from './PhosphorImage';
 import { PhosphorMode } from '../utils/phosphorFilter';
 
@@ -27,10 +27,16 @@ export const GroundZeroPlayer: React.FC<GroundZeroPlayerProps> = ({
   const [isPlaying, setIsPlaying] = useState(true);
   const [includeBranches, setIncludeBranches] = useState(true);
   const [beatTick, setBeatTick] = useState(0);
+  const [track, setTrack] = useState<TrackKey>('member');
 
-  const visibleFrames = includeBranches
-    ? GROUND_ZERO_FRAMES
-    : GROUND_ZERO_FRAMES.filter((f) => !f.isBranch);
+  const trackFrames = GROUND_ZERO_TRACKS[track].frames;
+  const visibleFrames = includeBranches ? trackFrames : trackFrames.filter((f) => !f.isBranch);
+
+  const switchTrack = (next: TrackKey) => {
+    if (next === track) return;
+    setTrack(next);
+    setCurrentIndex(0);
+  };
 
   const safeIndex = Math.min(currentIndex, visibleFrames.length - 1);
   const frame = visibleFrames[safeIndex];
@@ -43,7 +49,7 @@ export const GroundZeroPlayer: React.FC<GroundZeroPlayerProps> = ({
       setBeatTick((prev) => (prev < 4 ? prev + 1 : 4));
     }, 950);
     return () => window.clearInterval(subTimer);
-  }, [safeIndex, includeBranches]);
+  }, [safeIndex, includeBranches, track]);
 
   // Auto-advance frame when playing
   useEffect(() => {
@@ -80,9 +86,36 @@ export const GroundZeroPlayer: React.FC<GroundZeroPlayerProps> = ({
               <GitBranch className="w-3 h-3" /> BRANCH DRILL
             </span>
           )}
+          {frame.isCrossover && (
+            <button
+              type="button"
+              onClick={() => switchTrack(track === 'member' ? 'keymaster' : 'member')}
+              className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] border border-[#8BFFAE] text-[#8BFFAE] rounded hover:bg-[#39ff74]/10"
+              title="This beat is shown in full on the other track"
+            >
+              CROSSOVER → {track === 'member' ? 'KEYMASTER' : 'MEMBER'} TRACK
+            </button>
+          )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Member / Keymaster track toggle */}
+          <div className="inline-flex rounded border border-[#39ff74]/40 overflow-hidden text-xs" role="group" aria-label="Storyboard track">
+            {(['member', 'keymaster'] as TrackKey[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => switchTrack(key)}
+                aria-pressed={track === key}
+                className={`px-2.5 py-1 transition-colors ${
+                  track === key ? 'bg-[#39ff74] text-[#040a05] font-bold' : 'text-[#1fa84d] hover:text-[#39ff74]'
+                }`}
+              >
+                {key === 'member' ? 'Member' : 'Keymaster'} ({GROUND_ZERO_TRACKS[key].station})
+              </button>
+            ))}
+          </div>
+
           {/* Air Status Indicator */}
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border ${
@@ -107,7 +140,7 @@ export const GroundZeroPlayer: React.FC<GroundZeroPlayerProps> = ({
                 ? 'border-[#39ff74]/50 text-[#8BFFAE] hover:bg-[#39ff74]/10'
                 : 'border-[#1fa84d]/30 text-[#1fa84d] hover:text-[#39ff74]'
             }`}
-            title="Toggle dashed branch frames (08 & 10)"
+            title="Show or hide the dashed branch frames"
           >
             {includeBranches ? 'Branches: ON' : 'Branches: OFF'}
           </button>
@@ -286,6 +319,20 @@ const TerminalStageRenderer: React.FC<{ frame: StoryboardFrame; beatTick: number
   beatTick,
 }) => {
   switch (frame.visualType) {
+    case 'screen': {
+      // The storyboard's own screen text, revealed a few lines per beat.
+      const lines = frame.screen.split('\n');
+      const shown = Math.ceil(((beatTick + 1) / 5) * lines.length);
+      return (
+        <div>
+          <pre className="text-xs sm:text-sm leading-relaxed text-[#8BFFAE] whitespace-pre-wrap break-words">
+            {lines.slice(0, shown).join('\n')}
+            {shown < lines.length && <span className="animate-pulse">_</span>}
+          </pre>
+          {frame.helpLine && <Hint>{frame.helpLine}</Hint>}
+        </div>
+      );
+    }
     case 'setup': {
       const typed = 'STA-B'.slice(0, Math.min(5, beatTick * 2 + 1));
       return (
