@@ -236,349 +236,396 @@ export const GroundZeroPlayer: React.FC<GroundZeroPlayerProps> = ({
             className="p-2 rounded-lg border border-[#39ff74]/20 hover:bg-[#39ff74]/10 text-[#1fa84d] hover:text-[#39ff74]"
             title="Restart from Card 01"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-4 h-4" />
           </button>
         </div>
 
         {/* Interactive Timeline Pills */}
         <div className="flex flex-wrap items-center justify-center gap-1">
           {visibleFrames.map((item, idx) => (
-Use code with caution.
-<button
-key={item.id}
-type="button"
-onClick={() => {
-setIsPlaying(false);
-setCurrentIndex(idx);
-}}
-className={px-2 py-1 text-[11px] rounded transition-colors ${ idx === safeIndex ? 'bg-[#39ff74] text-[#040a05] font-bold' : item.isBranch ? 'border border-dashed border-[#8BFFAE]/40 text-[#8BFFAE] hover:bg-[#39ff74]/10' : 'bg-[#040a05] text-[#1fa84d] hover:text-[#39ff74]' }}
-title={${item.number}: ${item.title}}
->
-{item.number}
-
-))}
-
-
-
-);
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setIsPlaying(false);
+                setCurrentIndex(idx);
+              }}
+              className={`px-2 py-1 text-[11px] rounded transition-colors ${
+                idx === safeIndex
+                  ? 'bg-[#39ff74] text-[#040a05] font-bold'
+                  : item.isBranch
+                    ? 'border border-dashed border-[#8BFFAE]/40 text-[#8BFFAE] hover:bg-[#39ff74]/10'
+                    : 'bg-[#040a05] text-[#1fa84d] hover:text-[#39ff74]'
+              }`}
+              title={`${item.number}: ${item.title}`}
+            >
+              {item.number}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 };
+
+/* Shared pieces for the terminal screens */
+const Hint: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="mt-4 pt-2 border-t border-[#39ff74]/15 text-[11px] text-[#1fa84d]">{children}</div>
+);
+
+const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+  <div className="flex items-baseline gap-2 text-sm">
+    <span className="text-[#1fa84d]">{label}</span>
+    <span className="font-bold text-[#8BFFAE]">{children}</span>
+  </div>
+);
+
 /* Renders the bespoke animated terminal screen for each of the 16 storyboard beats */
 const TerminalStageRenderer: React.FC<{ frame: StoryboardFrame; beatTick: number }> = ({
-frame,
-beatTick,
+  frame,
+  beatTick,
 }) => {
-switch (frame.visualType) {
-case 'setup': {
-const typed = 'STA-B'.slice(0, Math.min(5, beatTick * 2 + 1));
-return (
-
-
-
-{beatTick === 0 ? '[SEALED CAN: LID OFF]' : '[BOX POWERED · SCREEN WAKING]'}
-
-
-
-Station call: 
-{typed}
-
-Your MARS call, as the net knows you (STA-B). Letters, digits and -.
-It can't be changed here once set, so check it before you send.
-{beatTick >= 3 ? '> Set station call to STA-B? [y]' : 'Enter set the call'}
-
-
-);
-}
-case 'keygen': {
-const groups = ['P4NE', '8VJT', '3GWB', 'R6YC'];
-return (
-
-
-Station: 
-STA-B
-
-
-Fingerprint
-
-{groups.map((grp, i) => (
-<span
-key={grp}
-className={px-3 py-1.5 rounded border font-bold tracking-wider transition-all duration-300 ${ beatTick >= i ? 'border-[#39ff74] bg-[#39ff74]/15 text-[#8BFFAE] shadow-[0_0_12px_rgba(57,255,116,0.25)]' : 'border-[#0d4a21] text-[#0d4a21]' }}
->
-{beatTick >= i ? grp : '••••'}
-
-))}
-
-Read this to your keymaster.
-Enter continue
-
-);
-}
-case 'checklist-start':
-case 'tape-open': {
-const isFinale = frame.visualType === 'tape-open';
-const steps = [
-{ num: 1, text: 'Give the box your call.', done: true },
-{ num: 2, text: 'Show your card to your keymaster.', done: isFinale && beatTick >= 1 },
-{ num: 3, text: 'Choose whose authority you take.', done: isFinale && beatTick >= 2 },
-{ num: 4, text: 'Enter your channels.', done: false },
-{ num: 5, text: 'Know when your nets meet.', done: false },
-{ num: 6, text: 'Load your key tape.', done: isFinale && beatTick >= 3 },
-{ num: 7, text: 'Send your first message.', done: false },
-];
-return (
-
-{isFinale && (
-
-Tape received: DRILL from NCS-A
-[KEY SLOT FILLED]
-
-)}
-{steps.map((s) => (
-<div
-key={s.num}
-className={flex items-center gap-2.5 px-2.5 py-1 rounded transition-colors ${ s.done ? 'text-[#39ff74] bg-[#39ff74]/10' : 'text-[#1fa84d]' }}
->
-[{s.done ? 'x' : ' '}]
-
-{s.num}. {s.text}
-
-
-))}
-
-{isFinale ? 'Ctrl+Enter open' : 'Enter open the next step  Up/Down steps  Esc back  ? guide'}
-
-
-);
-}
-case 'card-send':
-case 'card-receive': {
-const outgoing = frame.visualType === 'card-send';
-return (
-
-
-
-STA-B
-MEMBER
-<div
-className={px-2.5 py-1 rounded border text-[11px] font-bold transition-transform duration-700 ${ outgoing ? 'border-[#39ff74] bg-[#39ff74]/20 text-[#8BFFAE]' : 'border-[#1fa84d] bg-[#040a05] text-[#7de89d]' }}
-style={{
-transform: translateX(${ outgoing ? (beatTick - 2) * 18 : (2 - beatTick) * 18 }px),
-}}
->
-{outgoing ? 'SLIP: STA-B PUBKEY →' : '← SLIP: NCS-A CARD'}
-
-
-NCS-A
-NET CONTROL
-
-{outgoing ? (
-
-
-Send to: NCS-A
-Only the public half travels over the air. Private key remains sealed.
-) : (
-
-NCS-A   K7QM 2XRD 9FTA HW3C
-
-not checked
-
-
-)}
-
-);
-}
-case 'voice-read': {
-const lines = [
-{ code: 'K7QM', phonetic: '"Kilo seven Quebec Mike,"' },
-{ code: '2XRD', phonetic: '"two X-ray Romeo Delta,"' },
-{ code: '9FTA', phonetic: '"niner Foxtrot Tango Alfa,"' },
-{ code: 'HW3C', phonetic: '"Hotel Whiskey three Charlie."' },
-];
-return (
-
-
-
-NCS-A reading aloud over voice channel (1 group per breath):
-
-
-{lines.map((l, idx) => {
-const active = beatTick >= idx;
-return (
-<div
-key={l.code}
-className={flex items-center justify-between px-3 py-1.5 rounded border transition-all ${ active ? 'border-[#39ff74] bg-[#39ff74]/15 text-[#8BFFAE]' : 'border-[#0d4a21] text-[#1fa84d]' }}
->
-{l.phonetic}
-{active ? l.code : '----'}
-
-);
-})}
-
-
-);
-}
-case 'card-check-ok':
-case 'card-check-err': {
-const isErr = frame.visualType === 'card-check-err';
-const typedGroups = isErr
-? ['K7QM', '2XRD', '9FTA', 'HW3E']
-: ['K7QM', '2XRD', '9FTA', 'HW3C'];
-return (
-
-
-Station: NCS-A
-
-
-Fingerprint read to you:
-
-{typedGroups.map((grp, idx) => {
-const bad = isErr && idx === 3;
-return (
-<span
-key={idx}
-className={px-2.5 py-1 rounded border font-bold ${ bad ? 'border-dashed border-[#8BFFAE] bg-[#8BFFAE]/20 text-[#8BFFAE] animate-pulse' : 'border-[#39ff74] bg-[#39ff74]/15 text-[#39ff74]' }}
->
-{grp}
-
-);
-})}
-
-{isErr ? (
-
-Does not match the card this box holds. Nothing was changed.
-
-) : (
-
-Also accept them as your keymaster: N
-[STATUS: CHECKED]
-
-)}
-
-);
-}
-case 'keymasters-wait':
-case 'keymasters-refuse':
-case 'keymasters-accept': {
-const mode = frame.visualType;
-return (
-
-
-This station  STA-B   P4NE 8VJT 3GWB R6YC
-{mode === 'keymasters-wait' && (
-
-Undecided
-
-> NCS-A   checked   waits for your answer
-
-
-a accept   x refuse   c check a card   g read again
-
-
-)}
-{mode === 'keymasters-refuse' && (
-
-Refused: NCS-A
-No tape is taken from NCS-A. Signed plain traffic still flows both ways.
-)}
-{mode === 'keymasters-accept' && (
-
-Fingerprint read to you: K7QM 2XRD 9FTA HW3C
-How you checked it: v by voice
-
-Accept NCS-A as your keymaster? [y] → ACCEPTED
-
-
-)}
-
-);
-}
-case 'in-person':
-return (
-
-
-NCS-A SCREEN
-K7QM 2XRD 9FTA HW3C
-Displayed locally at rally point
-
-
-STA-C SCREEN
-Answer: ACCEPT
-Checked: IN PERSON
-This is yours to decide.
-
-
-);
-case 'tape-issue':
-return (
-
-
-Net: DRILL
-Days: 31
-Members: STA-B STA-C
-Send sealed tapes: Y
-
-
-
-SEALED COPY → STA-B
-
-
-SEALED COPY → STA-C
-
-
-
-);
-case 'outbox-y': {
-const rows = [
-'tape DRILL to STA-B   part 1 of 3',
-'tape DRILL to STA-B   part 2 of 3',
-'tape DRILL to STA-B   part 3 of 3',
-'tape DRILL to STA-C   part 1 of 3',
-];
-return (
-
-{rows.map((row, idx) => {
-const sent = beatTick > idx;
-return (
-<div
-key={row}
-className={flex items-center justify-between px-2.5 py-1.5 rounded border ${ sent ? 'border-[#39ff74]/40 bg-[#39ff74]/15 text-[#39ff74]' : 'border-[#1fa84d]/40 text-[#8BFFAE]' }}
->
-{row}
-{sent ? '[KEYED ON AIR]' : 'waits for y'}
-
-);
-})}
-y send this one   Esc back
-
-);
-}
-case 'tape-parts': {
-const p2 = beatTick >= 1;
-const p1 = beatTick >= 2;
-const p3 = beatTick >= 3;
-return (
-
-Tape from NCS-A: DRILL
-
-parts
-{[
-{ num: 1, ready: p1 },
-{ num: 2, ready: p2 },
-{ num: 3, ready: p3 },
-].map((part) => (
-<span
-key={part.num}
-className={px-3 py-1.5 rounded border font-bold transition-all ${ part.ready ? 'border-[#39ff74] bg-[#39ff74] text-[#040a05]' : 'border-dashed border-[#1fa84d] text-[#1fa84d]' }}
->
-[{part.ready ? part.num : ' '}]
-
-))}
-
-{p1 && p2 && p3 ? 'all in!' : 'receiving out of order...'}
-
-
-
-);
-}
-}
+  switch (frame.visualType) {
+    case 'setup': {
+      const typed = 'STA-B'.slice(0, Math.min(5, beatTick * 2 + 1));
+      return (
+        <div className="space-y-4">
+          <div className="text-[11px] text-[#1fa84d]">
+            {beatTick === 0 ? '[SEALED CAN: LID OFF]' : '[BOX POWERED · SCREEN WAKING]'}
+          </div>
+          <div className="flex items-baseline gap-2 text-sm">
+            <span className="text-[#1fa84d]">Station call: </span>
+            <span className="px-2 py-0.5 border border-[#39ff74]/50 rounded font-bold text-[#8BFFAE] min-w-[5rem]">
+              {typed}
+              <span className="animate-pulse">_</span>
+            </span>
+          </div>
+          <div className="text-xs text-[#7de89d] space-y-1 leading-relaxed">
+            <p>Your MARS call, as the net knows you (STA-B). Letters, digits and -.</p>
+            <p>It can't be changed here once set, so check it before you send.</p>
+          </div>
+          <Hint>{beatTick >= 3 ? '> Set station call to STA-B? [y]' : 'Enter set the call'}</Hint>
+        </div>
+      );
+    }
+    case 'keygen': {
+      const groups = ['P4NE', '8VJT', '3GWB', 'R6YC'];
+      return (
+        <div className="space-y-4">
+          <Field label="Station: ">STA-B</Field>
+          <div>
+            <div className="text-[11px] uppercase text-[#1fa84d] mb-2">Fingerprint</div>
+            <div className="flex flex-wrap gap-2">
+              {groups.map((grp, i) => (
+                <span
+                  key={grp}
+                  className={`px-3 py-1.5 rounded border font-bold tracking-wider transition-all duration-300 ${
+                    beatTick >= i
+                      ? 'border-[#39ff74] bg-[#39ff74]/15 text-[#8BFFAE] shadow-[0_0_12px_rgba(57,255,116,0.25)]'
+                      : 'border-[#0d4a21] text-[#0d4a21]'
+                  }`}
+                >
+                  {beatTick >= i ? grp : '••••'}
+                </span>
+              ))}
+            </div>
+          </div>
+          <p className="text-xs text-[#7de89d]">Read this to your keymaster.</p>
+          <Hint>Enter continue</Hint>
+        </div>
+      );
+    }
+    case 'checklist-start':
+    case 'tape-open': {
+      const isFinale = frame.visualType === 'tape-open';
+      const steps = [
+        { num: 1, text: 'Give the box your call.', done: true },
+        { num: 2, text: 'Show your card to your keymaster.', done: isFinale && beatTick >= 1 },
+        { num: 3, text: 'Choose whose authority you take.', done: isFinale && beatTick >= 2 },
+        { num: 4, text: 'Enter your channels.', done: false },
+        { num: 5, text: 'Know when your nets meet.', done: false },
+        { num: 6, text: 'Load your key tape.', done: isFinale && beatTick >= 3 },
+        { num: 7, text: 'Send your first message.', done: false },
+      ];
+      return (
+        <div className="space-y-1 text-sm">
+          {isFinale && (
+            <div className="flex items-center justify-between mb-3 px-2.5 py-1.5 rounded border border-[#39ff74] bg-[#39ff74]/15 text-xs">
+              <span className="text-[#8BFFAE]">Tape received: DRILL from NCS-A</span>
+              <span className="font-bold text-[#39ff74]">[KEY SLOT FILLED]</span>
+            </div>
+          )}
+          {steps.map((s) => (
+            <div
+              key={s.num}
+              className={`flex items-center gap-2.5 px-2.5 py-1 rounded transition-colors ${
+                s.done ? 'text-[#39ff74] bg-[#39ff74]/10' : 'text-[#1fa84d]'
+              }`}
+            >
+              <span className="font-bold">[{s.done ? 'x' : ' '}]</span>
+              <span>
+                {s.num}. {s.text}
+              </span>
+            </div>
+          ))}
+          <Hint>
+            {isFinale ? 'Ctrl+Enter open' : 'Enter open the next step  Up/Down steps  Esc back  ? guide'}
+          </Hint>
+        </div>
+      );
+    }
+    case 'card-send':
+    case 'card-receive': {
+      const outgoing = frame.visualType === 'card-send';
+      return (
+        <div className="space-y-5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-center">
+              <div className="font-bold text-[#8BFFAE]">STA-B</div>
+              <div className="text-[10px] text-[#1fa84d]">MEMBER</div>
+            </div>
+            <div
+              className={`px-2.5 py-1 rounded border text-[11px] font-bold transition-transform duration-700 ${
+                outgoing
+                  ? 'border-[#39ff74] bg-[#39ff74]/20 text-[#8BFFAE]'
+                  : 'border-[#1fa84d] bg-[#040a05] text-[#7de89d]'
+              }`}
+              style={{
+                transform: `translateX(${outgoing ? (beatTick - 2) * 18 : (2 - beatTick) * 18}px)`,
+              }}
+            >
+              {outgoing ? 'SLIP: STA-B PUBKEY →' : '← SLIP: NCS-A CARD'}
+            </div>
+            <div className="text-center">
+              <div className="font-bold text-[#8BFFAE]">NCS-A</div>
+              <div className="text-[10px] text-[#1fa84d]">NET CONTROL</div>
+            </div>
+          </div>
+          {outgoing ? (
+            <div className="space-y-2">
+              <Field label="Send to:">NCS-A</Field>
+              <p className="text-xs text-[#7de89d]">
+                Only the public half travels over the air. Private key remains sealed.
+              </p>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between px-3 py-2 rounded border border-[#39ff74]/30 text-sm">
+              <span className="text-[#8BFFAE] whitespace-pre">NCS-A   K7QM 2XRD 9FTA HW3C</span>
+              <span className="text-[11px] border border-dashed border-[#1fa84d] text-[#1fa84d] px-1.5 rounded">
+                not checked
+              </span>
+            </div>
+          )}
+        </div>
+      );
+    }
+    case 'voice-read': {
+      const lines = [
+        { code: 'K7QM', phonetic: '"Kilo seven Quebec Mike,"' },
+        { code: '2XRD', phonetic: '"two X-ray Romeo Delta,"' },
+        { code: '9FTA', phonetic: '"niner Foxtrot Tango Alfa,"' },
+        { code: 'HW3C', phonetic: '"Hotel Whiskey three Charlie."' },
+      ];
+      return (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2 text-xs text-[#7de89d]">
+            <Volume2 className="w-4 h-4 text-[#39ff74] animate-pulse" />
+            <span>NCS-A reading aloud over voice channel (1 group per breath):</span>
+          </div>
+          <div className="space-y-1.5">
+            {lines.map((l, idx) => {
+              const active = beatTick >= idx;
+              return (
+                <div
+                  key={l.code}
+                  className={`flex items-center justify-between px-3 py-1.5 rounded border transition-all ${
+                    active ? 'border-[#39ff74] bg-[#39ff74]/15 text-[#8BFFAE]' : 'border-[#0d4a21] text-[#1fa84d]'
+                  }`}
+                >
+                  <span className="text-xs italic">{l.phonetic}</span>
+                  <span className="font-bold tracking-wider">{active ? l.code : '----'}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+    case 'card-check-ok':
+    case 'card-check-err': {
+      const isErr = frame.visualType === 'card-check-err';
+      const typedGroups = isErr ? ['K7QM', '2XRD', '9FTA', 'HW3E'] : ['K7QM', '2XRD', '9FTA', 'HW3C'];
+      return (
+        <div className="space-y-4">
+          <Field label="Station:">NCS-A</Field>
+          <div>
+            <div className="text-[11px] uppercase text-[#1fa84d] mb-2">Fingerprint read to you:</div>
+            <div className="flex flex-wrap gap-2">
+              {typedGroups.map((grp, idx) => {
+                const bad = isErr && idx === 3;
+                return (
+                  <span
+                    key={idx}
+                    className={`px-2.5 py-1 rounded border font-bold ${
+                      bad
+                        ? 'border-dashed border-[#8BFFAE] bg-[#8BFFAE]/20 text-[#8BFFAE] animate-pulse'
+                        : 'border-[#39ff74] bg-[#39ff74]/15 text-[#39ff74]'
+                    }`}
+                  >
+                    {grp}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+          {isErr ? (
+            <div className="px-3 py-2 rounded border border-dashed border-[#8BFFAE] text-xs text-[#8BFFAE]">
+              Does not match the card this box holds. Nothing was changed.
+            </div>
+          ) : (
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-[#7de89d]">Also accept them as your keymaster: N</span>
+              <span className="font-bold text-[#39ff74]">[STATUS: CHECKED]</span>
+            </div>
+          )}
+        </div>
+      );
+    }
+    case 'keymasters-wait':
+    case 'keymasters-refuse':
+    case 'keymasters-accept': {
+      const mode = frame.visualType;
+      return (
+        <div className="space-y-4 text-sm">
+          <div className="text-xs text-[#1fa84d] whitespace-pre">This station  STA-B   P4NE 8VJT 3GWB R6YC</div>
+          {mode === 'keymasters-wait' && (
+            <div className="space-y-2">
+              <div className="text-[11px] uppercase text-[#1fa84d]">Undecided</div>
+              <div className="px-2.5 py-1.5 rounded bg-[#39ff74]/10 text-[#8BFFAE] whitespace-pre">
+                {'> NCS-A   checked   waits for your answer'}
+              </div>
+              <Hint>a accept   x refuse   c check a card   g read again</Hint>
+            </div>
+          )}
+          {mode === 'keymasters-refuse' && (
+            <div className="space-y-2">
+              <div className="font-bold text-[#8BFFAE]">Refused: NCS-A</div>
+              <p className="text-xs text-[#7de89d]">
+                No tape is taken from NCS-A. Signed plain traffic still flows both ways.
+              </p>
+            </div>
+          )}
+          {mode === 'keymasters-accept' && (
+            <div className="space-y-1.5 text-xs">
+              <div className="text-[#7de89d]">Fingerprint read to you: K7QM 2XRD 9FTA HW3C</div>
+              <div className="text-[#7de89d]">How you checked it: v by voice</div>
+              <div className="mt-2 font-bold text-[#39ff74]">Accept NCS-A as your keymaster? [y] → ACCEPTED</div>
+            </div>
+          )}
+        </div>
+      );
+    }
+    case 'in-person':
+      return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div className="rounded border border-[#39ff74]/40 p-3 space-y-1">
+            <div className="text-[10px] uppercase text-[#1fa84d]">NCS-A SCREEN</div>
+            <div className="font-bold text-[#8BFFAE] tracking-wider">K7QM 2XRD 9FTA HW3C</div>
+            <div className="text-[#1fa84d]">Displayed locally at rally point</div>
+          </div>
+          <div className="rounded border border-[#39ff74]/40 p-3 space-y-1">
+            <div className="text-[10px] uppercase text-[#1fa84d]">STA-C SCREEN</div>
+            <div className="text-[#39ff74] font-bold">Answer: ACCEPT</div>
+            <div className="text-[#8BFFAE]">Checked: IN PERSON</div>
+            <div className="text-[#7de89d]">This is yours to decide.</div>
+          </div>
+        </div>
+      );
+    case 'tape-issue':
+      return (
+        <div className="space-y-4">
+          <div className="space-y-1">
+            <Field label="Net:">DRILL</Field>
+            <Field label="Days:">31</Field>
+            <Field label="Members:">STA-B STA-C</Field>
+            <Field label="Send sealed tapes:">Y</Field>
+          </div>
+          <div className="flex flex-wrap gap-2 text-[11px] font-bold">
+            <span
+              className={`px-2.5 py-1 rounded border ${
+                beatTick >= 1 ? 'border-[#39ff74] bg-[#39ff74]/15 text-[#8BFFAE]' : 'border-[#0d4a21] text-[#1fa84d]'
+              }`}
+            >
+              SEALED COPY → STA-B
+            </span>
+            <span
+              className={`px-2.5 py-1 rounded border ${
+                beatTick >= 2 ? 'border-[#39ff74] bg-[#39ff74]/15 text-[#8BFFAE]' : 'border-[#0d4a21] text-[#1fa84d]'
+              }`}
+            >
+              SEALED COPY → STA-C
+            </span>
+          </div>
+        </div>
+      );
+    case 'outbox-y': {
+      const rows = [
+        'tape DRILL to STA-B   part 1 of 3',
+        'tape DRILL to STA-B   part 2 of 3',
+        'tape DRILL to STA-B   part 3 of 3',
+        'tape DRILL to STA-C   part 1 of 3',
+      ];
+      return (
+        <div className="space-y-1.5 text-xs">
+          {rows.map((row, idx) => {
+            const sent = beatTick > idx;
+            return (
+              <div
+                key={row}
+                className={`flex items-center justify-between px-2.5 py-1.5 rounded border ${
+                  sent ? 'border-[#39ff74]/40 bg-[#39ff74]/15 text-[#39ff74]' : 'border-[#1fa84d]/40 text-[#8BFFAE]'
+                }`}
+              >
+                <span className="whitespace-pre">{row}</span>
+                <span className="font-bold">{sent ? '[KEYED ON AIR]' : 'waits for y'}</span>
+              </div>
+            );
+          })}
+          <Hint>y send this one   Esc back</Hint>
+        </div>
+      );
+    }
+    case 'tape-parts': {
+      const p2 = beatTick >= 1;
+      const p1 = beatTick >= 2;
+      const p3 = beatTick >= 3;
+      return (
+        <div className="space-y-4">
+          <Field label="Tape from NCS-A:">DRILL</Field>
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-[#1fa84d]">parts</span>
+            {[
+              { num: 1, ready: p1 },
+              { num: 2, ready: p2 },
+              { num: 3, ready: p3 },
+            ].map((part) => (
+              <span
+                key={part.num}
+                className={`px-3 py-1.5 rounded border font-bold transition-all ${
+                  part.ready
+                    ? 'border-[#39ff74] bg-[#39ff74] text-[#040a05]'
+                    : 'border-dashed border-[#1fa84d] text-[#1fa84d]'
+                }`}
+              >
+                [{part.ready ? part.num : ' '}]
+              </span>
+            ))}
+          </div>
+          <div className="text-xs text-[#7de89d]">{p1 && p2 && p3 ? 'all in!' : 'receiving out of order...'}</div>
+        </div>
+      );
+    }
+    default:
+      return null;
+  }
 };
