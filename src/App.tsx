@@ -15,6 +15,7 @@ import { PhosphorMode } from './utils/phosphorFilter';
 import { PhosphorImage } from './components/PhosphorImage';
 import { PoseLightboxModal } from './components/PoseLightboxModal';
 import { LessonKitBuilder } from './components/LessonKitBuilder';
+import { GroundZeroPlayer } from './components/GroundZeroPlayer';
 
 type SheetMode = 'composite' | 'original';
 
@@ -114,6 +115,12 @@ export default function App() {
               className="hover:text-[#39ff74] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Lesson Kit
+            </a>
+            <a
+              href="#ground-zero"
+              className="hover:text-[#39ff74] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              Ground Zero Drill
             </a>
           </nav>
 
@@ -538,6 +545,22 @@ export default function App() {
 
         {/* Interactive Educational Lesson Slide Builder */}
         <LessonKitBuilder phosphorMode={phosphorMode} scanlines={scanlines} />
+      
+        {/* Ground Zero Key Exchange Interactive Guide Card Player */}
+        <section id="ground-zero" className="py-14 border-t border-[#39ff74]/20">
+          <div className="max-w-7xl mx-auto px-6 md:px-10">
+            <div className="mb-6">
+              <p className="text-xs font-mono text-[#1fa84d] font-medium">
+                Guide Card Viewer · Three Empty Boxes Drill · 16 Frames
+              </p>
+              <h2 className="mt-1 font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-[#39ff74] tracking-tight phosphor-glow">
+                Ground Zero Key Exchange
+              </h2>
+            </div>
+            <GroundZeroPlayer phosphorMode={phosphorMode} scanlines={scanlines} />
+          </div>
+        </section>
+
       </main>
 
       <footer className="border-t border-[#39ff74]/15 bg-[#040a05] py-8">
