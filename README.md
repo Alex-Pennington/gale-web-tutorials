@@ -1,6 +1,6 @@
 # gale-web-tutorials
 
-Operator tutorials for **MARSCOM APP**, the MARS Amateur Radio Communication Appliance.
+Operator tutorials for **MARSCOM APP**, the Modular Amateur Radio Station Communications Appliance.
 
 **See them live: [marscom.app/tutorials](https://marscom.app/tutorials/)**
 
