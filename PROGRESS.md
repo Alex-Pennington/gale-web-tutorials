@@ -1,5 +1,25 @@
 # Progress
 
+## 2026-12-12
+
+Session: scoped worker, dependency upkeep.
+
+### What changed
+
+- `package.json`, `package-lock.json`: remove the unused `esbuild` devDependency (nothing in the repo imports it; its 0.25.12 pin conflicted with vite 8.4's optional peer `esbuild ^0.27 || ^0.28` and broke `npm ci`, issue #5). Take in-range updates: vite 8.4.2, @vitejs/plugin-react 6.3.1, @types/node 22.20.8.
+- `vite.config.ts`: replace `__dirname` with `import.meta.dirname`.
+- Not taken (majors): lucide-react 1.x, motion 15, @types/node 26.
+
+### Verified
+
+- `rm -rf node_modules && npm ci` (no `--legacy-peer-deps`): exit 0.
+- `npm run lint`: exit 0. `npm run build`: exit 0, no `__dirname` warning.
+- `node scripts/import-storyboard.mjs` against greybeard-ale origin/main `ground-zero.json`: member 15 frames, keymaster 16 frames; `src/data/groundZeroStoryboard.ts` unchanged, so it is current.
+
+### Next
+
+- Review the major bumps (lucide-react 1.x icon renames, motion 15 API changes, @types/node 26 vs the Node runtime in use) in their own change.
+
 ## 2026-11-28
 
 Session: interactive, gale-web-tutorials Ground Zero player.
